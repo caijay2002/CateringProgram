@@ -111,14 +111,19 @@
 
 ## 📷 截图
 
-> 可在下方补充小程序截图（建议 3~5 张：数据报表、菜品列表、套餐搭配、建店小白、我的）。
-
-```
-![数据报表](screenshots/report.png)
-![菜品列表](screenshots/dishes.png)
-![套餐搭配](screenshots/combo.png)
-![建店小白](screenshots/setup.png)
-```
+<table>
+  <tr>
+    <td align="center"><img src="screenshots/report.png" width="180" alt="数据报表" /><br /><b>数据报表</b></td>
+    <td align="center"><img src="screenshots/dishes.png" width="180" alt="菜品列表" /><br /><b>菜品列表</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="screenshots/combo.png" width="180" alt="套餐搭配" /><br /><b>套餐搭配</b></td>
+    <td align="center"><img src="screenshots/setup.png" width="180" alt="建店小白" /><br /><b>建店小白</b></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><img src="screenshots/me.png" width="180" alt="我的" /><br /><b>我的</b>（店铺类型管理）</td>
+  </tr>
+</table>
 
 ---
 
