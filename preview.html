@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>建店模拟助手（勇哥学生）· 数据演示版</title>
+<style>
+  :root {
+    --primary: #E8542E; --amber: #F5A623; --bg: #F6F1EA; --ink: #3D3229;
+    --sub: #9A8F84; --line: #F1EDE8; --green: #2E9E5B; --blue: #2E86DE;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #E9F1F9; color: var(--ink); line-height: 1.5;
+  }
+  .phone {
+    max-width: 430px; margin: 0 auto; min-height: 100vh;
+    background: var(--bg); box-shadow: 0 0 40px rgba(0,0,0,.12);
+  }
+  /* 头部 */
+  .header {
+    background: linear-gradient(135deg, #F06A3E, var(--primary));
+    color: #fff; padding: 18px 18px 14px; position: sticky; top: 0; z-index: 50;
+    border-radius: 0 0 22px 22px;
+  }
+  .header h1 { font-size: 19px; font-weight: 800; letter-spacing: 1px; }
+  .header .sub { font-size: 12px; opacity: .85; margin-top: 2px; }
+  .month-row { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; padding-bottom: 4px; }
+  .month-row::-webkit-scrollbar { display: none; }
+  .month-chip {
+    flex-shrink: 0; padding: 6px 14px; border-radius: 999px; font-size: 12px;
+    background: rgba(255,255,255,.2); color: #fff; cursor: pointer; transition: .2s;
+  }
+  .month-chip.active { background: #fff; color: var(--primary); font-weight: 700; }
+  /* Tab */
+  .nav {
+    display: flex; background: #fff; border-radius: 16px; margin: 14px 14px 0;
+    box-shadow: 0 3px 12px rgba(61,50,41,.07); overflow: hidden;
+  }
+  .nav button {
+    flex: 1; border: none; background: none; padding: 12px 0; font-size: 14px;
+    font-weight: 600; color: var(--sub); cursor: pointer; position: relative;
+  }
+  .nav button.active { color: var(--primary); }
+  .nav button.active::after {
+    content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: 6px; width: 22px; height: 3px; border-radius: 2px; background: var(--primary);
+  }
+  .panel { display: none; padding: 14px; }
+  .panel.show { display: block; animation: fade .25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+  /* 卡片 */
+  .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 3px 12px rgba(61,50,41,.05); }
+  .card h3 { font-size: 15px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .card h3::before { content: ''; width: 4px; height: 15px; border-radius: 2px; background: var(--primary); }
+  /* 指标 */
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .metric { background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: 0 3px 12px rgba(61,50,41,.05); }
+  .metric .label { font-size: 12px; color: var(--sub); }
+  .metric .value { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .metric .value small { font-size: 12px; font-weight: 400; color: var(--sub); }
+  .metric .extra { font-size: 11px; color: var(--sub); margin-top: 2px; }
+  /* 排行榜 */
+  .rank-row { display: flex; align-items: center; padding: 9px 0; }
+  .rank-no {
+    width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800; background: var(--line); color: var(--sub); margin-right: 10px; flex-shrink: 0;
+  }
+  .rank-no.a { background: var(--primary); color: #fff; }
+  .rank-no.b { background: var(--amber); color: #fff; }
+  .rank-main { flex: 1; min-width: 0; }
+  .rank-name { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .rank-name .tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 600; }
+  .tag.green { background: #E3F4E8; color: var(--green); }
+  .tag.orange { background: #FDEBE4; color: var(--primary); }
+  .tag.gray { background: #F1EDE8; color: var(--sub); }
+  .bar-wrap { height: 7px; background: #F5F1EC; border-radius: 99px; margin-top: 5px; overflow: hidden; }
+  .bar { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--amber), var(--primary)); }
+  .bar.green { background: linear-gradient(90deg, #62C58A, var(--green)); }
+  .rank-val { font-size: 13px; font-weight: 800; color: var(--primary); margin-left: 10px; white-space: nowrap; }
+  .rank-val.s { color: var(--ink); }
+  /* 筛选 chips */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex-shrink: 0; padding: 5px 13px; border-radius: 999px; font-size: 12px; background: #F1EDE8; color: var(--sub); cursor: pointer; }
+  .chip.active { background: var(--ink); color: #fff; font-weight: 600; }
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 9px 5px; text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--sub); font-weight: 600; cursor: pointer; user-select: none; border-bottom: 2px solid var(--line); }
+  th:hover { color: var(--primary); }
+  th .arrow { font-size: 9px; }
+  td { border-bottom: 1px solid #FAF7F3; color: var(--ink); }
+  tr:last-child td { border-bottom: none; }
+  .abc { display: inline-flex; width: 18px; height: 18px; border-radius: 5px; font-size: 10px; font-weight: 800; color: #fff; align-items: center; justify-content: center; margin-right: 6px; }
+  .abc.a { background: var(--primary); } .abc.b { background: var(--amber); } .abc.c { background: var(--line); color: var(--sub); }
+  .up { color: var(--green); } .down { color: #D64545; }
+  .gross-cell { color: var(--primary); font-weight: 800; }
+  /* 四分类统计 */
+  .count-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .count-box { border-radius: 14px; padding: 12px 0; text-align: center; color: #fff; }
+  .count-box .n { font-size: 21px; font-weight: 800; }
+  .count-box .t { font-size: 10.5px; opacity: .92; }
+  .c-star { background: linear-gradient(135deg, var(--amber), var(--primary)); }
+  .c-potential { background: linear-gradient(135deg, #5BB8F0, var(--blue)); }
+  .c-traffic { background: linear-gradient(135deg, #62C58A, var(--green)); }
+  .c-optimize { background: linear-gradient(135deg, #C9BFB4, var(--sub)); }
+  /* 四象限 */
+  .quad-wrap { position: relative; }
+  .quad { width: 100%; height: auto; display: block; }
+  .legend { display: flex; justify-content: center; gap: 14px; margin-top: 10px; font-size: 11px; color: var(--sub); }
+  .legend b { font-weight: 700; }
+  .tip { text-align: center; font-size: 11px; color: #B5A99D; margin-top: 8px; }
+  /* 建议 */
+  .sg { padding: 12px 0; border-bottom: 1px solid #FAF7F3; }
+  .sg:last-child { border-bottom: none; }
+  .sg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .sg-name { font-size: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .sg-badge { font-size: 10px; padding: 2px 9px; border-radius: 999px; color: #fff; font-weight: 700; }
+  .b-star { background: var(--primary); } .b-potential { background: var(--blue); }
+  .b-traffic { background: var(--green); } .b-optimize { background: var(--sub); }
+  .sg-metric { font-size: 11px; color: var(--sub); }
+  .sg-advice { font-size: 12px; color: #6B5F53; background: #FBF8F4; border-radius: 10px; padding: 9px 12px; margin-top: 8px; line-height: 1.6; }
+  /* 图表图例 */
+  .chart-legend { display: flex; justify-content: center; gap: 20px; margin-top: 12px; font-size: 11px; color: var(--sub); }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; }
+  .sw-rev { background: var(--primary); } .sw-gross { background: var(--amber); }
+  /* 选择器 */
+  .picker { background: #FBF8F4; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .picker select { border: none; background: none; font-size: 13px; color: var(--ink); font-weight: 600; outline: none; width: 100%; }
+  .dd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .dd { background: #FBF8F4; border-radius: 10px; padding: 10px 12px; }
+  .dd .l { font-size: 11px; color: var(--sub); }
+  .dd .v { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .foot { text-align: center; color: #B5A99D; font-size: 11px; padding: 4px 20px 24px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <h1>🔥 建店模拟助手（勇哥学生）</h1>
+    <div class="sub">以本店实际经营数据为例 · 数据演示版</div>
+    <div class="month-row" id="monthRow"></div>
+  </div>
+
+  <div class="nav">
+    <button data-panel="dash" class="active">数据看板</button>
+    <button data-panel="table">菜品列表</button>
+    <button data-panel="analy">选品分析</button>
+    <button data-panel="trend">趋势</button>
+  </div>
+
+  <!-- 看板 -->
+  <div class="panel show" id="dash">
+    <div class="metric-grid" id="metrics"></div>
+    <div class="card"><h3>毛利贡献 TOP5</h3><div id="topGross"></div></div>
+    <div class="card"><h3>销量 TOP5</h3><div id="topSales"></div></div>
+    <div class="card"><h3>明星菜品推荐</h3><div id="stars"></div></div>
+  </div>
+
+  <!-- 菜品列表 -->
+  <div class="panel" id="table">
+    <div class="card">
+      <div class="chips" id="catChips"></div>
+      <table>
+        <thead id="tHead"></thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 选品分析 -->
+  <div class="panel" id="analy">
+    <div class="count-grid" id="counts"></div>
+    <div class="card">
+      <h3>菜品四象限 · 销量 x 毛利率</h3>
+      <div class="quad-wrap"><svg class="quad" id="quadSvg" viewBox="0 0 340 260"></svg></div>
+      <div class="legend">
+        <span><b style="color:var(--primary)">●</b> 明星</span>
+        <span><b style="color:var(--blue)">●</b> 潜力</span>
+        <span><b style="color:var(--green)">●</b> 引流</span>
+        <span><b style="color:var(--sub)">●</b> 优化</span>
+      </div>
+      <div class="tip">横轴 = 月销量（越右越多）· 纵轴 = 毛利率（越上越高）</div>
+    </div>
+    <div class="card"><h3>选品建议</h3><div id="sgList"></div></div>
+  </div>
+
+  <!-- 趋势 -->
+  <div class="panel" id="trend">
+    <div class="card">
+      <h3>营收与毛利趋势（近6月）</h3>
+      <svg class="quad" id="svgRev" viewBox="0 0 340 190"></svg>
+      <div class="chart-legend"><span><span class="sw sw-rev"></span>营收</span><span><span class="sw sw-gross"></span>毛利</span></div>
+    </div>
+    <div class="card">
+      <h3>月度总销量（份）</h3>
+      <svg class="quad" id="svgSales" viewBox="0 0 340 190"></svg>
+    </div>
+    <div class="card">
+      <h3>单品销量趋势</h3>
+      <div class="picker"><select id="dishSel"></select></div>
+      <svg class="quad" id="svgDish" viewBox="0 0 340 190"></svg>
+      <div class="dd-grid" id="dishDetail"></div>
+    </div>
+  </div>
+
+  <div class="foot">数据为模拟示例 · 完整版为微信小程序源码，可导入开发者工具运行</div>
+</div>
+
+<script>
+/* ============ 数据（与小程序 utils/data.js 一致） ============ */
+const DISHES = [
+  { id:'d01', name:'羊肉串',   category:'烤串类', cost:0.90, price:4.00, unit:'串', netWeight:'10串/200g', grams:200 },
+  { id:'d02', name:'烤鸡翅',   category:'烤串类', cost:2.50, price:8.00, unit:'份', netWeight:'2只/150g',  grams:150 },
+  { id:'d03', name:'烤生蚝',   category:'海鲜类', cost:3.00, price:10.00, unit:'只', netWeight:'6只/240g',  grams:240 },
+  { id:'d04', name:'烤鱿鱼',   category:'海鲜类', cost:4.00, price:12.00, unit:'份', netWeight:'1条/300g',  grams:300 },
+  { id:'d05', name:'烤五花肉', category:'烤串类', cost:1.50, price:5.00, unit:'串', netWeight:'10串/250g', grams:250 },
+  { id:'d06', name:'烤茄子',   category:'蔬菜类', cost:1.20, price:6.00, unit:'份', netWeight:'1个/250g',  grams:250 },
+  { id:'d07', name:'烤韭菜',   category:'蔬菜类', cost:0.60, price:4.00, unit:'份', netWeight:'1把/100g',  grams:100 },
+  { id:'d08', name:'烤玉米',   category:'蔬菜类', cost:1.00, price:5.00, unit:'份', netWeight:'1根/200g',  grams:200 },
+  { id:'d09', name:'烤香菇',   category:'蔬菜类', cost:1.00, price:4.00, unit:'份', netWeight:'4朵/120g',  grams:120 },
+  { id:'d10', name:'烤豆腐',   category:'豆制品', cost:0.80, price:3.50, unit:'份', netWeight:'6块/180g',  grams:180 },
+  { id:'d11', name:'烤面包片', category:'主食类', cost:0.50, price:3.00, unit:'份', netWeight:'2片/70g',   grams:70 },
+  { id:'d12', name:'烤馒头片', category:'主食类', cost:0.40, price:2.50, unit:'份', netWeight:'4片/120g',  grams:120 },
+  { id:'d13', name:'烤鸡胗',   category:'烤串类', cost:1.80, price:6.00, unit:'串', netWeight:'6串/120g',  grams:120 },
+  { id:'d14', name:'烤羊腰',   category:'烤串类', cost:6.00, price:15.00, unit:'份', netWeight:'2个/150g',  grams:150 },
+  { id:'d15', name:'烤扇贝',   category:'海鲜类', cost:3.50, price:9.00, unit:'只', netWeight:'6只/240g',  grams:240 }
+];
+const CATEGORIES = ['全部','烤串类','海鲜类','蔬菜类','豆制品','主食类'];
+const BASE_SALES = { d01:1500, d02:900, d03:650, d04:460, d05:720, d06:560, d07:490, d08:390, d09:310, d10:360, d11:270, d12:210, d13:300, d14:185, d15:215 };
+const ORDER_SIZE = { d01:3, d02:2.4, d03:2.6, d04:2.2, d05:2.4, d06:2.1, d07:2.1, d08:1.9, d09:2.0, d10:2.0, d11:2.0, d12:2.0, d13:2.1, d14:2.0, d15:2.1 };
+const MONTHS = ['2026-02','2026-03','2026-04','2026-05','2026-06','2026-07'];
+const SEASON = { '2026-02':0.72, '2026-03':0.85, '2026-04':0.92, '2026-05':1.00, '2026-06':1.14, '2026-07':1.26 };
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const MONTHLY = [];
+MONTHS.forEach((month,mi)=>{const rand=mulberry32(1000+mi*97);DISHES.forEach(d=>{const w=0.9+rand()*0.2;const sales=Math.round(BASE_SALES[d.id]*SEASON[month]*w);MONTHLY.push({month,name:d.name,id:d.id,sales,orders:Math.round(sales/ORDER_SIZE[d.id])});});});
+
+/* ============ 分析逻辑（与 utils/analysis.js 一致） ============ */
+const r2 = n => Math.round(n*100)/100;
+const latestOf = month => { const m={}; MONTHLY.filter(r=>r.month===month).forEach(r=>m[r.name]=r); return m; };
+function summarize(month){
+  const lm=latestOf(month); let rev=0,cost=0,orders=0,sales=0;
+  DISHES.forEach(d=>{const m=lm[d.name]; if(!m)return; rev+=d.price*m.sales; cost+=d.cost*m.sales; orders+=m.orders; sales+=m.sales;});
+  return { month, revenue:r2(rev), cost:r2(cost), gross:r2(rev-cost), orders, sales, marginRate: rev?r2((rev-cost)/rev*100):0 };
+}
+function dishStats(month){
+  const lm=latestOf(month);
+  let stats=DISHES.map(d=>{const m=lm[d.name]||{sales:0,orders:0};const ug=r2(d.price-d.cost);return {...d,unitGross:ug,sales:m.sales,orders:m.orders,avgPerOrder:m.orders?r2(m.sales/m.orders):0,gross:r2(ug*m.sales),marginRate:r2(ug/d.price*100)};});
+  const total=stats.reduce((s,x)=>s+x.gross,0); let cum=0;
+  [...stats].sort((a,b)=>b.gross-a.gross).forEach(x=>{cum+=x.gross;const q=total?cum/total:0;x.abc=q<=0.8?'A':q<=0.95?'B':'C';});
+  return stats.sort((a,b)=>b.gross-a.gross);
+}
+function suggest(month){
+  const stats=dishStats(month);
+  const sa=stats.map(s=>s.sales).sort((a,b)=>a-b), ma=stats.map(s=>s.marginRate).sort((a,b)=>a-b);
+  const medSales=sa[Math.floor(sa.length/2)], medMargin=ma[Math.floor(ma.length/2)];
+  const items=stats.map(s=>{
+    const hs=s.sales>=medSales, hm=s.marginRate>=medMargin;
+    let type,tag,advice;
+    if(hs&&hm){type='star';tag='明星菜品';advice='销量与毛利双高，全店利润主力。建议稳定供应、保证出品质量，配合招牌推荐持续放大，可尝试小幅提价测试。';}
+    else if(!hs&&hm){type='potential';tag='潜力菜品';advice='毛利高但销量不足。建议通过套餐搭配、第二份半价、菜单位置置顶等方式引流，扩大出货量。';}
+    else if(hs&&!hm){type='traffic';tag='引流菜品';advice='销量大但毛利低，承担引流作用。注意供应商比价与损耗控制，避免成为利润黑洞。';}
+    else{type='optimize';tag='优化菜品';advice='销量与毛利双低。建议优化做法或更换供应商降本，若无起色考虑下架，把档口让给高价值菜品。';}
+    return {...s,type,tag,advice};
+  });
+  const order={star:0,potential:1,traffic:2,optimize:3};
+  items.sort((a,b)=>order[a.type]-order[b.type]||b.gross-a.gross);
+  const c=t=>items.filter(i=>i.type===t).length;
+  return {items,medSales,medMargin,starCount:c('star'),potentialCount:c('potential'),trafficCount:c('traffic'),optimizeCount:c('optimize')};
+}
+const fmt = n => n>=10000 ? (n/10000).toFixed(2)+'万' : n.toLocaleString();
+
+/* ============ 状态 ============ */
+let state = { month:'2026-07', category:'全部', sortKey:'gross', sortAsc:false, dishIdx:0 };
+const $ = id => document.getElementById(id);
+
+/* ============ 渲染 ============ */
+function renderMonths(){
+  $('monthRow').innerHTML = MONTHS.map(m=>`<div class="month-chip ${m===state.month?'active':''}" onclick="setMonth('${m}')">${m}</div>`).join('');
+}
+function setMonth(m){ state.month=m; renderMonths(); renderDash(); renderTable(); renderAnaly(); renderTrend(); }
+function switchPanel(name){
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.panel===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('show', p.id===name));
+}
+
+/* --- 看板 --- */
+function renderDash(){
+  const s=summarize(state.month), st=dishStats(state.month), sug=suggest(state.month);
+  $('metrics').innerHTML = `
+    <div class="metric"><div class="label">本月营收</div><div class="value">¥${fmt(s.revenue)}</div><div class="extra">成本 ¥${fmt(s.cost)}</div></div>
+    <div class="metric"><div class="label">本月毛利</div><div class="value">¥${fmt(s.gross)}</div><div class="extra">毛利率 ${s.marginRate}%</div></div>
+    <div class="metric"><div class="label">总销量</div><div class="value">${s.sales.toLocaleString()}<small> 份</small></div><div class="extra">客单 ${(s.revenue/s.orders).toFixed(1)} 元/单</div></div>
+    <div class="metric"><div class="label">总单量</div><div class="value">${s.orders.toLocaleString()}<small> 单</small></div><div class="extra">平均每单 ${(s.sales/s.orders).toFixed(1)} 份</div></div>`;
+  $('topGross').innerHTML = st.slice(0,5).map((x,i)=>rankRow(i+1,x,'¥'+fmt(x.gross),false,st[0].gross)).join('');
+  const salesTop = st.slice().sort((a,b)=>b.sales-a.sales);
+  $('topSales').innerHTML = salesTop.slice(0,5).map((x,i)=>rankRow(i+1,x,x.sales.toLocaleString()+'份',true,salesTop[0].sales)).join('');
+  const stars=sug.items.filter(i=>i.type==='star').slice(0,3);
+  $('stars').innerHTML = stars.length ? stars.map(x=>`
+    <div class="sg">
+      <div class="sg-head"><div class="sg-name"><span class="sg-badge b-star">★ 明星</span>${x.name}</div><div class="sg-metric">毛利 ¥${fmt(x.gross)} · 毛利率 ${x.marginRate}% · ${x.sales}份</div></div>
+      <div class="sg-advice">${x.advice}</div>
+    </div>`).join('') : '<div class="tip">本月暂无明星菜品</div>';
+}
+function rankRow(no,x,val,isSales,maxBar){
+  const pct = maxBar ? Math.max(4, (isSales ? x.sales : x.gross)/maxBar*100) : 4;
+  const cls = isSales ? 's' : '';
+  return `<div class="rank-row">
+    <div class="rank-no ${x.abc==='A'?'a':x.abc==='B'?'b':''}">${no}</div>
+    <div class="rank-main">
+      <div class="rank-name">${x.name}<span class="tag ${x.marginRate>=60?'green':'orange'}">毛利${x.marginRate}%</span>${isSales?`<span class="tag gray">${x.orders}单</span>`:''}</div>
+      <div class="bar-wrap"><div class="bar ${isSales?'green':''}" style="width:${pct}%"></div></div>
+    </div>
+    <div class="rank-val ${cls}">${val}</div>
+  </div>`;
+}
+
+/* --- 菜品表格 --- */
+const COLS = [
+  {k:'name',l:'菜品'},{k:'netWeight',l:'净重'},{k:'cost',l:'成本'},{k:'price',l:'售价'},{k:'marginRate',l:'毛利率'},
+  {k:'sales',l:'月销量'},{k:'orders',l:'单量'},{k:'gross',l:'毛利贡献'}
+];
+function renderTable(){
+  $('catChips').innerHTML = CATEGORIES.map(c=>`<div class="chip ${c===state.category?'active':''}" onclick="setCat('${c}')">${c}</div>`).join('');
+  $('tHead').innerHTML = COLS.map(c=>`<th onclick="sortBy('${c.k}')">${c.l} <span class="arrow">${state.sortKey===c.k ? (state.sortAsc?'▲':'▼') : ''}</span></th>`).join('');
+  let list=dishStats(state.month);
+  if(state.category!=='全部') list=list.filter(i=>i.category===state.category);
+  list.sort((a,b)=>{
+    let r;
+    if(state.sortKey==='name'||state.sortKey==='netWeight') r=(a[state.sortKey]||'').localeCompare(b[state.sortKey]||'');
+    else r=a[state.sortKey]-b[state.sortKey];
+    return state.sortAsc?r:-r;
+  });
+  $('tBody').innerHTML = list.map(x=>`
+    <tr>
+      <td><span class="abc ${x.abc.toLowerCase()}">${x.abc}</span>${x.name}</td>
+      <td>${x.netWeight||'-'}</td>
+      <td>¥${x.cost}</td><td>¥${x.price}</td>
+      <td class="${x.marginRate>=60?'up':'down'}">${x.marginRate}%</td>
+      <td>${x.sales}</td><td>${x.orders}</td>
+      <td class="gross-cell">¥${fmt(x.gross)}</td>
+    </tr>`).join('');
+}
+function setCat(c){ state.category=c; renderTable(); }
+function sortBy(k){ if(state.sortKey===k) state.sortAsc=!state.sortAsc; else { state.sortKey=k; state.sortAsc=false; } renderTable(); }
+
+/* --- 四象限 --- */
+function renderAnaly(){
+  const sug=suggest(state.month);
+  $('counts').innerHTML = `
+    <div class="count-box c-star"><div class="n">${sug.starCount}</div><div class="t">明星</div></div>
+    <div class="count-box c-potential"><div class="n">${sug.potentialCount}</div><div class="t">潜力</div></div>
+    <div class="count-box c-traffic"><div class="n">${sug.trafficCount}</div><div class="t">引流</div></div>
+    <div class="count-box c-optimize"><div class="n">${sug.optimizeCount}</div><div class="t">优化</div></div>`;
+  renderQuad(sug);
+  $('sgList').innerHTML = sug.items.map(x=>`
+    <div class="sg">
+      <div class="sg-head"><div class="sg-name"><span class="sg-badge b-${x.type}">${x.tag}</span>${x.name}</div>
+      <div class="sg-metric">毛利 ¥${fmt(x.gross)} · 毛利率 ${x.marginRate}% · ${x.sales}份</div></div>
+      <div class="sg-advice">${x.advice}</div>
+    </div>`).join('');
+}
+function renderQuad(sug){
+  const W=340,H=260,pad=30,padB=24;
+  const maxS=Math.max(...sug.items.map(i=>i.sales)), maxM=Math.max(...sug.items.map(i=>i.marginRate));
+  const plotW=W-pad*2, plotH=H-pad-padB;
+  const xOf=s=>pad+s/maxS*plotW, yOf=m=>pad+(1-m/maxM)*plotH;
+  const mx=xOf(sug.medSales), my=yOf(sug.medMargin);
+  const color={star:'#E8542E',potential:'#2E86DE',traffic:'#2E9E5B',optimize:'#9A8F84'};
+  const label={star:'明星',potential:'潜力',traffic:'引流',optimize:'优化'};
+  const dots=sug.items.map(i=>`<circle cx="${xOf(i.sales).toFixed(1)}" cy="${yOf(i.marginRate).toFixed(1)}" r="5.5" fill="${color[i.type]}" stroke="#fff" stroke-width="1.5"><title>${i.name} · ${i.sales}份 · 毛利${i.marginRate}%</title></circle>`).join('');
+  const labels=[['潜力','#2E86DE',pad+4,pad+4,'start'],['明星','#E8542E',W-pad-4,pad+4,'end'],['优化','#9A8F84',pad+4,H-padB-4,'start'],['引流','#2E9E5B',W-pad-4,H-padB-4,'end']].map(l=>`<text x="${l[2]}" y="${l[3]}" fill="${l[1]}" opacity="0.5" font-size="11" font-weight="700" text-anchor="${l[4]}">${l[0]}</text>`).join('');
+  $('quadSvg').innerHTML = `
+    <rect width="${W}" height="${H}" fill="none"/>
+    <line x1="${pad}" y1="${my}" x2="${W-pad}" y2="${my}" stroke="#C9BFB4" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1="${mx}" y1="${pad}" x2="${mx}" y2="${H-padB}" stroke="#C9BFB4" stroke-width="1" stroke-dasharray="4 3"/>
+    ${labels}${dots}
+    <text x="${pad-2}" y="${pad+4}" fill="#B5A99D" font-size="9" text-anchor="end">高毛利</text>
+    <text x="${pad-2}" y="${H-padB+2}" fill="#B5A99D" font-size="9" text-anchor="end">低毛利</text>
+    <text x="${W-pad}" y="${H-8}" fill="#B5A99D" font-size="9" text-anchor="end">销量 →</text>`;
+}
+
+/* --- 趋势 --- */
+function renderTrend(){
+  renderBars($('svgRev'), 340, 190, MONTHS.map(m=>{
+    const lm=latestOf(m); let rev=0,g=0;
+    DISHES.forEach(d=>{const r=lm[d.name]; if(!r)return; rev+=d.price*r.sales; g+=(d.price-d.cost)*r.sales;});
+    return {m:m.slice(5),rev,g};
+  }), d=>[d.rev,d.g]);
+  renderBars($('svgSales'), 340, 190, MONTHS.map(m=>{
+    const lm=latestOf(m); let s=0;
+    DISHES.forEach(d=>{const r=lm[d.name]; if(r)s+=r.sales;});
+    return {m:m.slice(5),rev:s,g:0};
+  }), d=>[d.rev], '#62C58A');
+  const dish=DISHES[state.dishIdx];
+  const recs=MONTHLY.filter(r=>r.id===dish.id);
+  const max=Math.max(...recs.map(r=>r.sales));
+  renderBars($('svgDish'), 340, 190, recs.map(r=>({m:r.month.slice(5),rev:r.sales,g:0})), d=>[d.rev], '#5BB8F0', true, max);
+  $('dishDetail').innerHTML = recs.map(r=>`
+    <div class="dd"><div class="l">${r.month} · 销量</div><div class="v">${r.sales} 份</div></div>
+    <div class="dd"><div class="l">${r.month} · 单量</div><div class="v">${r.orders} 单</div></div>`).join('');
+}
+function renderBars(svg,W,H,data,getVals,color='#E8542E',maxVal){
+  const padL=34,padB=18,padT=16;
+  const plotW=W-padL-6, plotH=H-padT-padB;
+  const vals=data.map(d=>getVals(d));
+  const max=maxVal||Math.max(...vals.flat());
+  const bw=plotW/data.length*0.45;
+  const barW=bw/2;
+  let html='';
+  data.forEach((d,i)=>{
+    const [v,g]=getVals(d);
+    const x=padL+plotW/data.length*i+plotW/data.length/2;
+    const hv=v/max*plotH;
+    html+=`<rect x="${x-bw/2}" y="${padT+plotH-hv}" width="${bw}" height="${hv}" rx="3" fill="#E8542E" opacity="0.92"><title>${d.m} 营收 ¥${fmt(v)}</title></rect>`;
+    if(g!==undefined&&g>0){
+      const hg=g/max*plotH;
+      html+=`<rect x="${x-bw/2}" y="${padT+plotH-hv-hg-2}" width="${bw}" height="${hg}" rx="3" fill="#F5A623"><title>${d.m} 毛利 ¥${fmt(g)}</title></rect>`;
+    }
+    html+=`<text x="${x}" y="${padT+plotH-hv-4}" fill="#9A8F84" font-size="8.5" text-anchor="middle">${fmt(v)}</text>`;
+    html+=`<text x="${x}" y="${H-4}" fill="#9A8F84" font-size="9.5" text-anchor="middle">${d.m}</text>`;
+  });
+  svg.innerHTML = html;
+}
+function initDishSel(){
+  $('dishSel').innerHTML = DISHES.map((d,i)=>`<option value="${i}">${d.name}</option>`).join('');
+  $('dishSel').onchange = e=>{ state.dishIdx=+e.target.value; renderTrend(); };
+}
+
+/* ============ 启动 ============ */
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>switchPanel(b.dataset.panel));
+renderMonths(); renderDash(); renderTable(); renderAnaly(); renderTrend(); initDishSel();
+</script>
+</body>
+</html>

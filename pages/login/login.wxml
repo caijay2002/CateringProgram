@@ -1,0 +1,49 @@
+<!-- pages/login/login.wxml -->
+<view class="page">
+
+  <view class="hero">
+    <view class="hero-icon">🔗</view>
+    <view class="hero-title">绑定微信账号</view>
+    <view class="hero-desc">绑定后即可在本系统使用微信身份，数据仅保存在本机</view>
+  </view>
+
+  <view class="card">
+    <!-- 微信头像 -->
+    <view class="field">
+      <view class="field-label">微信头像</view>
+      <button class="avatar-btn" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+        <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <view wx:else class="avatar-placeholder">＋</view>
+      </button>
+      <view class="field-tip" wx:if="{{avatarUrl}}">已选择头像，点击可更换</view>
+      <view class="field-tip" wx:else>点击选择微信头像</view>
+    </view>
+
+    <!-- 微信昵称 -->
+    <view class="field">
+      <view class="field-label">微信昵称</view>
+      <input
+        class="nick-input"
+        type="nickname"
+        placeholder="请输入微信昵称"
+        placeholder-class="ph"
+        value="{{nickname}}"
+        bind:input="onNicknameInput"
+      />
+    </view>
+
+    <!-- 绑定按钮 -->
+    <button class="bind-btn" bindtap="onBindTap" loading="{{binding}}">
+      {{isBound ? '更新绑定' : '绑定微信账号'}}
+    </button>
+    <view class="skip-btn" bindtap="onSkipTap">暂不绑定，先去逛逛</view>
+
+    <view class="bind-tip" wx:if="{{isBound}}">
+      当前已绑定：{{existing.nickname}}（{{existing.openid}}）
+    </view>
+    <view class="bind-tip">
+      说明：头像与昵称取自微信资料；绑定信息将保存在本机缓存，清除缓存或换设备后需重新绑定。
+    </view>
+  </view>
+
+</view>

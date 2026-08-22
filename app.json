@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/trend/trend",
+    "pages/dishes/dishes",
+    "pages/analysis/analysis",
+    "pages/profile/profile",
+    "pages/login/login"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#E8542E",
+    "navigationBarTitleText": "建店模拟助手（勇哥学生）",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#E9F1F9"
+  },
+  "tabBar": {
+    "color": "#9A8F84",
+    "selectedColor": "#E8542E",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "数据报表"
+      },
+      {
+        "pagePath": "pages/trend/trend",
+        "text": "建店小白"
+      },
+      {
+        "pagePath": "pages/dishes/dishes",
+        "text": "菜品列表"
+      },
+      {
+        "pagePath": "pages/analysis/analysis",
+        "text": "套餐搭配"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "requiredPrivateInfos": ["chooseLocation"]
+}

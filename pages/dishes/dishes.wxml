@@ -1,0 +1,137 @@
+<!-- pages/dishes/dishes.wxml -->
+<view class="page">
+
+  <!-- 顶部工具条（只读模式隐藏） -->
+  <view class="toolbar" wx:if="{{!readonly}}">
+    <view class="toolbar-left">
+      <view class="tool-count">{{list.length}} 道菜品</view>
+      <view class="tool-reset" bindtap="onResetData">恢复演示数据</view>
+    </view>
+    <view class="toolbar-right">
+      <view class="add-btn" bindtap="onAddTap">＋ 新增菜品</view>
+    </view>
+  </view>
+
+  <!-- 类别筛选 -->
+  <scroll-view scroll-x class="cat-bar" enable-flex>
+    <view
+      wx:for="{{categories}}"
+      wx:key="*this"
+      class="cat-chip {{category === item ? 'active' : ''}}"
+      bindtap="onCategoryTap"
+      data-category="{{item}}"
+    >{{item}}</view>
+  </scroll-view>
+
+  <!-- 排序 -->
+  <view class="sort-row">
+    <picker range="{{sortOptions}}" range-key="label" value="{{sortIdx}}" bindchange="onSortChange">
+      <view class="sort-box">排序：{{sortLabel}} <text class="arrow">▾</text></view>
+    </picker>
+  </view>
+
+  <!-- 菜品卡片列表 -->
+  <view class="dish-card" wx:for="{{list}}" wx:key="id">
+    <!-- 第一行：名称 + 关键数据 -->
+    <view class="dc-top">
+      <view class="dc-name">
+        <text class="abc abc-{{item.abc}}">{{item.abc}}</text>
+        {{item.name}}
+      </view>
+      <view class="dc-right">
+        <view class="dc-gross">¥{{item.gross}}</view>
+        <view class="dc-margin">毛利{{item.marginRate}}%</view>
+      </view>
+    </view>
+
+    <!-- 第二行：指标 -->
+    <view class="dc-meta-row">
+      <text class="dc-meta">净重 {{item.netWeight || '-'}}</text>
+      <text class="dc-meta">出餐 {{item.speed || '-'}}分</text>
+      <text class="dc-meta">成本 ¥{{item.cost}}</text>
+      <text class="dc-meta">售价 ¥{{item.price}}</text>
+      <text class="dc-meta">月销 {{item.sales}}</text>
+    </view>
+
+    <!-- 第三行：操作（只读模式隐藏） -->
+    <view class="dc-ops" wx:if="{{!readonly}}">
+      <text class="op edit" bindtap="onEditTap" data-id="{{item.id}}">编辑</text>
+      <text class="op del" bindtap="onDeleteTap" data-id="{{item.id}}">删除</text>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!list.length}}">暂无数据，点击右上角「新增菜品」</view>
+  <view class="foot-tip" wx:if="{{list.length}}">ABC 为帕累托分级（A 类贡献 80% 毛利）</view>
+
+  <!-- 新增/编辑弹层 -->
+  <view class="mask" wx:if="{{showForm}}" bindtap="onFormCancel">
+    <view class="form" catchtap="noop">
+      <view class="form-title">{{isEdit ? '编辑菜品' : '新增菜品'}}</view>
+
+      <view class="form-field">
+        <view class="form-label">菜品名称</view>
+        <input class="form-input" placeholder="如：烤鸡心" value="{{form.name}}" bindinput="onFormName" />
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">菜品类别</view>
+        <picker range="{{formCats}}" value="{{catIndex}}" bindchange="onCatChange">
+          <view class="form-input form-picker">{{form.category}} <text class="arrow">▾</text></view>
+        </picker>
+      </view>
+
+      <view class="form-row">
+        <view class="form-field form-half">
+          <view class="form-label">净重（点餐展示）</view>
+          <input class="form-input" placeholder="如：10串/200g" value="{{form.netWeight}}" bindinput="onFormNetWeight" />
+        </view>
+        <view class="form-field form-half">
+          <view class="form-label">克重（数据分析）</view>
+          <input class="form-input" type="digit" placeholder="克" value="{{form.grams}}" bindinput="onFormGrams" />
+        </view>
+      </view>
+      <view class="form-note">克重仅用于计算一人可食分量，不会展示给顾客</view>
+
+      <view class="form-field">
+        <view class="form-label">出餐速度（分钟）</view>
+        <input class="form-input" type="digit" placeholder="如：8" value="{{form.speed}}" bindinput="onFormSpeed" />
+        <view class="form-note">出餐速度用于套餐搭配时优先组合出餐快的菜品</view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-field form-half">
+          <view class="form-label">成本（元）</view>
+          <input class="form-input" type="digit" placeholder="0.00" value="{{form.cost}}" bindinput="onFormCost" />
+        </view>
+        <view class="form-field form-half">
+          <view class="form-label">售价（元）</view>
+          <input class="form-input" type="digit" placeholder="0.00" value="{{form.price}}" bindinput="onFormPrice" />
+        </view>
+      </view>
+
+      <view class="form-row">
+        <view class="form-field form-half">
+          <view class="form-label">本月销量（份）</view>
+          <input class="form-input" type="number" placeholder="0" value="{{form.sales}}" bindinput="onFormSales" />
+        </view>
+        <view class="form-field form-half">
+          <view class="form-label">本月单量（单）</view>
+          <input class="form-input" type="number" placeholder="0" value="{{form.orders}}" bindinput="onFormOrders" />
+        </view>
+      </view>
+
+      <view class="form-tip">销量/单量将写入当前最新月份数据</view>
+
+      <view class="form-btns">
+        <button class="btn-cancel" bindtap="onFormCancel">取消</button>
+        <button class="btn-save" bindtap="onFormSubmit">{{isEdit ? '保存修改' : '确认新增'}}</button>
+      </view>
+    </view>
+  </view>
+
+
+
+  <!-- 只读模式底部导航 -->
+  <view class="rt-holder" wx:if="{{readonly}}"></view>
+  <readonly-tabbar wx:if="{{readonly}}" active="dishes" />
+</view>

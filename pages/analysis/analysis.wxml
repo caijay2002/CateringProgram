@@ -1,0 +1,155 @@
+<!-- pages/analysis/analysis.wxml -->
+<view class="page">
+
+  <!-- 我的套餐（已保存列表） -->
+  <view class="card" wx:if="{{savedCombos.length}}">
+    <view class="card-title">我的套餐</view>
+    <view class="combo-item {{item.id === currentComboId ? 'active' : ''}}" wx:for="{{savedCombos}}" wx:key="id">
+      <view class="ci-left" bindtap="onLoadCombo" data-id="{{item.id}}">
+        <view class="ci-name">
+          {{item.name}}
+          <text class="ci-tag">{{item.people}}人餐</text>
+          <text class="ci-edit-tag" wx:if="{{item.id === currentComboId}}">编辑中</text>
+        </view>
+        <view class="ci-meta">{{item.count}}道菜 · 保存于{{item.saveTime}}</view>
+      </view>
+      <view class="ci-del" wx:if="{{!readonly}}" bindtap="onDeleteCombo" data-id="{{item.id}}">删除</view>
+    </view>
+  </view>
+
+  <!-- 人数选择 -->
+  <view class="people-bar">
+    <view
+      wx:for="{{peopleOptions}}"
+      wx:key="value"
+      class="people-chip {{people === item.value ? 'active' : ''}}"
+      bindtap="onPeopleTap"
+      data-people="{{item.value}}"
+    >{{item.name}}</view>
+  </view>
+
+  <!-- 套餐编辑区 -->
+  <view class="card" wx:if="{{combo.length}}">
+    <view class="card-head">
+      <input
+        class="combo-name-input"
+        value="{{comboName}}"
+        bindinput="onNameInput"
+        placeholder="输入套餐名称"
+      />
+      <view class="save-btn" wx:if="{{!readonly}}" bindtap="onSaveCombo">保存</view>
+    </view>
+    <view class="combo-note">按销量 40% · 毛利率 30% · 出餐速度 30% 组合 · 可手动增删调量替换</view>
+
+    <!-- 套餐菜品（可调数量/删除/替换） -->
+    <view class="dish-row" wx:for="{{combo}}" wx:key="id">
+      <view class="d-main">
+        <view class="d-name-line">
+          <text class="d-name">{{item.name}}</text>
+          <text class="d-edit" wx:if="{{!readonly}}" bindtap="onReplaceDish" data-id="{{item.id}}">⇄替换</text>
+        </view>
+        <view class="d-meta">{{item.grams}}g ×{{item.qty}} · 出餐{{item.speed}}分 · ¥{{item.price}}/份</view>
+        <view class="d-qty">
+          <view class="qty-btn" wx:if="{{!readonly}}" bindtap="onQtyMinus" data-id="{{item.id}}">−</view>
+          <view class="qty-num">{{item.qty}}</view>
+          <view class="qty-btn" wx:if="{{!readonly}}" bindtap="onQtyPlus" data-id="{{item.id}}">＋</view>
+        </view>
+      </view>
+      <view class="d-right">
+        <view class="d-price">¥{{item.subtotal}}</view>
+        <view class="d-margin">毛利{{item.marginRate}}%</view>
+        <view class="d-del" wx:if="{{!readonly}}" bindtap="onRemoveDish" data-id="{{item.id}}">删除</view>
+      </view>
+    </view>
+
+    <!-- 添加菜品 -->
+    <view class="add-dish-btn" wx:if="{{!readonly}}" bindtap="onAddDish">＋ 添加菜品</view>
+
+    <!-- 汇总 -->
+    <view class="sum-box">
+      <view class="sum-row">
+        <text class="sum-label">原价合计</text>
+        <text class="sum-value">¥{{summary.totalPrice}}</text>
+      </view>
+      <view class="sum-row">
+        <text class="sum-label">总克重</text>
+        <text class="sum-value">{{summary.totalGrams}}g</text>
+      </view>
+      <view class="sum-row">
+        <text class="sum-label">套餐毛利率</text>
+        <text class="sum-value">{{summary.marginRate}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!combo.length}}">当前店铺暂无菜品，请先在「菜品列表」添加菜品</view>
+
+  <!-- 定价与抽成 -->
+  <view class="card" wx:if="{{combo.length}}">
+    <view class="card-title">套餐定价</view>
+
+    <view class="price-row">
+      <view class="p-label">套餐售价（元）</view>
+      <input class="p-input" disabled="{{readonly}}" type="digit" value="{{setPrice}}" bindinput="onSetPrice" placeholder="请输入套餐价" />
+    </view>
+    <view class="price-row">
+      <view class="p-label">平台抽成比例（%）</view>
+      <input class="p-input" disabled="{{readonly}}" type="digit" value="{{commissionRate}}" bindinput="onCommission" placeholder="如 20" />
+    </view>
+
+    <view class="result-box" wx:if="{{result}}">
+      <view class="r-row">
+        <text>折扣后价格</text>
+        <text class="rv">¥{{result.setPrice}}</text>
+      </view>
+      <view class="r-row">
+        <text>折扣率</text>
+        <text class="rv">{{result.discountRate}}%（优惠 ¥{{result.discount}}）</text>
+      </view>
+      <view class="r-row">
+        <text>平台抽成</text>
+        <text class="rv">¥{{result.commission}}</text>
+      </view>
+      <view class="r-row">
+        <text>商家到手</text>
+        <text class="rv">¥{{result.netIncome}}</text>
+      </view>
+      <view class="r-row r-highlight">
+        <text>套餐毛利率（扣抽成）</text>
+        <text class="rv">{{result.finalMarginRate}}%</text>
+      </view>
+    </view>
+    <view class="pricing-tip">按售价 ¥{{setPrice || 0}}、抽成 {{commissionRate || 0}}% 实时计算</view>
+  </view>
+
+  <!-- 添加/替换菜品弹层 -->
+  <view class="mask" wx:if="{{showPick}}" bindtap="onPickCancel">
+    <view class="add-panel" catchtap="noop">
+      <view class="add-title">{{pickMode === 'replace' ? '替换为其他菜品' : '选择菜品加入套餐'}}</view>
+      <view class="add-tip" wx:if="{{pickMode === 'replace'}}">替换后保留原数量 · 仅可选菜品列表中的菜品</view>
+      <view class="add-tip" wx:else>已在套餐中的菜品会数量 +1</view>
+      <scroll-view scroll-y class="add-list">
+        <view
+          class="add-item"
+          wx:for="{{allDishes}}"
+          wx:key="id"
+          bindtap="onPickDish"
+          data-id="{{item.id}}"
+        >
+          <view class="ai-left">
+            <view class="ai-name">{{item.name}}</view>
+            <view class="ai-meta">{{item.grams}}g · 出餐{{item.speed}}分 · 毛利{{item.marginRate}}%</view>
+          </view>
+          <view class="ai-right">¥{{item.price}}</view>
+        </view>
+      </scroll-view>
+      <view class="add-close" bindtap="onPickCancel">关闭</view>
+    </view>
+  </view>
+
+
+
+  <!-- 只读模式底部导航 -->
+  <view class="rt-holder" wx:if="{{readonly}}"></view>
+  <readonly-tabbar wx:if="{{readonly}}" active="combo" />
+</view>

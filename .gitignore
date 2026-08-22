@@ -1,0 +1,14 @@
+# 微信开发者工具
+project.private.config.json
+
+# 依赖与构建产物
+node_modules/
+miniprogram_npm/
+
+# 工作区数据（WorkBuddy 会话缓存）
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+*.log

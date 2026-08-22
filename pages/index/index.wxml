@@ -1,0 +1,121 @@
+<!-- pages/index/index.wxml -->
+<view class="page">
+
+  <!-- 只读提示 -->
+  <view class="readonly-tip" wx:if="{{readonly}}">🔒 只读预览：好友分享的数据报表，仅可查看，不可修改</view>
+
+  <!-- 店铺概览 -->
+  <view class="store-head">
+    <view class="sh-icon">{{storeIcon}}</view>
+    <view class="sh-info">
+      <view class="sh-name">{{storeName}}</view>
+      <view class="sh-addr" wx:if="{{storeAddress}}">📍 {{storeAddress}}</view>
+      <view class="sh-addr" wx:else>未设置店铺地址</view>
+    </view>
+  </view>
+
+  <!-- ① 建店成本报表 -->
+  <view class="card">
+    <view class="card-head" bindtap="goSetup">
+      <view class="card-title">建店成本报表</view>
+      <view class="more">进入建店小白 ›</view>
+    </view>
+    <view class="metric-grid">
+      <view class="metric-item">
+        <view class="metric-label">店铺面积</view>
+        <view class="metric-value">{{setupReport.area}}</view>
+        <view class="metric-sub">㎡</view>
+      </view>
+      <view class="metric-item">
+        <view class="metric-label">建店费用</view>
+        <view class="metric-value">¥{{setupReport.buildCost}}</view>
+        <view class="metric-sub">一次性投入</view>
+      </view>
+      <view class="metric-item">
+        <view class="metric-label">月固定成本</view>
+        <view class="metric-value">¥{{setupReport.monthlyFixed}}</view>
+        <view class="metric-sub">每日 ¥{{setupReport.dailyFixed}}</view>
+      </view>
+    </view>
+
+    <view class="be-line">
+      <view class="be-item">
+        <view class="be-label">毛利率</view>
+        <view class="be-value">{{setupReport.marginRate}}%</view>
+      </view>
+      <view class="be-item">
+        <view class="be-label">每日保本营业额</view>
+        <view class="be-value be-hot">¥{{setupReport.dailyBreakEven}}</view>
+      </view>
+      <view class="be-item">
+        <view class="be-label">每月保本营业额</view>
+        <view class="be-value">¥{{setupReport.monthlyBreakEven}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ② 菜品经营报表 -->
+  <view class="card">
+    <view class="card-head" bindtap="goDishes">
+      <view class="card-title">菜品经营报表</view>
+      <view class="more">进入菜品列表 ›</view>
+    </view>
+    <view class="metric-grid">
+      <view class="metric-item">
+        <view class="metric-label">菜品数量</view>
+        <view class="metric-value">{{dishReport.count}}</view>
+        <view class="metric-sub">道</view>
+      </view>
+      <view class="metric-item">
+        <view class="metric-label">当月营收</view>
+        <view class="metric-value">¥{{dishReport.revenue}}</view>
+        <view class="metric-sub">元</view>
+      </view>
+      <view class="metric-item">
+        <view class="metric-label">当月毛利</view>
+        <view class="metric-value">¥{{dishReport.gross}}</view>
+        <view class="metric-sub">毛利率 {{dishReport.marginRate}}%</view>
+      </view>
+    </view>
+
+    <view class="sub-title">毛利贡献 TOP3</view>
+    <view class="top-row" wx:for="{{dishReport.top3}}" wx:key="name">
+      <view class="top-no">{{index + 1}}</view>
+      <view class="top-name">{{item.name}}</view>
+      <view class="top-val">¥{{item.gross}} · 毛利{{item.margin}}%</view>
+    </view>
+    <view class="empty-inner" wx:if="{{!dishReport.count}}">暂无菜品，去「菜品列表」添加</view>
+  </view>
+
+  <!-- ③ 套餐报表 -->
+  <view class="card">
+    <view class="card-head" bindtap="goAnalysis">
+      <view class="card-title">套餐报表</view>
+      <view class="more">进入套餐搭配 ›</view>
+    </view>
+
+    <view class="combo-row" wx:for="{{combos}}" wx:key="id">
+      <view class="c-left">
+        <view class="c-name">{{item.name}}
+          <text class="c-tag">{{item.people}}人餐</text>
+        </view>
+        <view class="c-meta">{{item.count}}道菜 · 原价 ¥{{item.totalPrice}}</view>
+      </view>
+      <view class="c-right">
+        <view class="c-price">定价 ¥{{item.setPrice}}</view>
+        <view class="c-margin">毛利 {{item.marginRate}}</view>
+      </view>
+    </view>
+    <view class="empty-inner" wx:if="{{!combos.length}}">暂无套餐，去「套餐搭配」生成并保存</view>
+  </view>
+
+  <!-- ④ 分享 -->
+  <button class="share-btn" open-type="share">📤 分享</button>
+
+  <view class="foot-tip">数据来自本机「建店小白 / 菜品列表 / 套餐搭配」，分享后好友打开看到的是自己设备的数据</view>
+
+
+  <!-- 只读模式底部导航 -->
+  <view class="rt-holder" wx:if="{{readonly}}"></view>
+  <readonly-tabbar wx:if="{{readonly}}" active="report" />
+</view>

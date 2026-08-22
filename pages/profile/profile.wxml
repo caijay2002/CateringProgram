@@ -1,0 +1,141 @@
+<!-- pages/profile/profile.wxml -->
+<view class="page">
+
+  <!-- 已绑定状态 -->
+  <block wx:if="{{user}}">
+    <view class="user-card">
+      <image class="user-avatar" src="{{user.avatarUrl}}" mode="aspectFill" />
+      <view class="user-info">
+        <view class="user-name">{{user.nickname}}</view>
+        <view class="user-meta">绑定时间：{{user.bindTime}}</view>
+      </view>
+      <view class="user-badge">已绑定</view>
+    </view>
+
+    <view class="card">
+      <view class="row">
+        <view class="row-label">用户标识</view>
+        <view class="row-value mono">{{user.openid}}</view>
+      </view>
+      <view class="row">
+        <view class="row-label">绑定状态</view>
+        <view class="row-value ok">微信账号已绑定本系统</view>
+      </view>
+    </view>
+
+    <button class="unbind-btn" bindtap="onUnbind">解绑微信账号</button>
+    <view class="tip">解绑后，本机缓存的账号信息将被清除，需重新授权绑定。</view>
+  </block>
+
+  <!-- 未绑定状态 -->
+  <block wx:else>
+    <view class="empty-card">
+      <view class="empty-icon">👤</view>
+      <view class="empty-title">尚未绑定微信账号</view>
+      <view class="empty-desc">绑定后可在本系统使用微信身份，查看账号信息</view>
+      <button class="bind-btn" bindtap="goLogin">去绑定微信账号</button>
+    </view>
+  </block>
+
+  <!-- 店铺类型 -->
+  <view class="card">
+    <view class="card-title">我的店铺类型</view>
+    <view class="type-grid">
+      <view
+        wx:for="{{storeTypes}}"
+        wx:key="type"
+        class="type-item {{currentType === item.type ? 'active' : ''}}"
+        bindtap="onTypeTap"
+        data-type="{{item.type}}"
+      >
+        <view class="type-box">
+          <view class="type-icon">{{item.icon}}</view>
+          <view class="type-name">{{item.name}}</view>
+          <view class="type-desc">{{item.desc}}</view>
+        </view>
+      </view>
+      <!-- 新增店铺类型 -->
+      <view class="type-item" bindtap="onAddType">
+        <view class="type-box add-box">
+          <view class="type-icon">＋</view>
+          <view class="type-name">新增类型</view>
+          <view class="type-desc">自定义</view>
+        </view>
+      </view>
+    </view>
+    <view class="type-tip">点击模板切换店铺 · 新增可自定义类型与店铺地址</view>
+  </view>
+
+  <!-- 新增店铺类型弹层 -->
+  <view class="mask" wx:if="{{showTypeForm}}" bindtap="onTypeFormCancel">
+    <view class="form" catchtap="noop">
+      <view class="form-title">新增店铺类型</view>
+
+      <view class="form-field">
+        <view class="form-label">类型名称（必填）</view>
+        <input class="form-input" placeholder="如：甜品店" value="{{typeForm.name}}" bindinput="onTypeNameInput" />
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">店铺地址（选填）</view>
+        <view class="addr-row">
+          <input class="form-input addr-input" placeholder="输入地址 或 点右侧定位" value="{{typeForm.address}}" bindinput="onTypeAddressInput" />
+          <view class="locate-btn" bindtap="onLocate">📍定位</view>
+        </view>
+        <view class="form-note">定位：地图自动定位当前位置，确认后填入地址</view>
+      </view>
+
+      <view class="form-btns">
+        <button class="btn-cancel" bindtap="onTypeFormCancel">取消</button>
+        <button class="btn-save" bindtap="onAddTypeSubmit">保存</button>
+      </view>
+
+      <!-- 已添加的自定义类型 -->
+      <view class="custom-list" wx:if="{{customTypes.length}}">
+        <view class="cl-title">已添加的自定义类型</view>
+        <view class="cl-row" wx:for="{{customTypes}}" wx:key="id">
+          <view class="cl-info">
+            <text class="cl-name">{{item.name}}</text>
+            <text class="cl-addr" wx:if="{{item.address}}">{{item.address}}</text>
+          </view>
+          <view class="cl-del" bindtap="onDeleteCustomType" data-id="{{item.id}}">删除</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 切换店铺类型确认弹层 -->
+  <view class="mask" wx:if="{{showTypeConfirm}}" bindtap="onConfirmCancel">
+    <view class="form confirm-form" catchtap="noop">
+      <view class="form-title">切换店铺类型</view>
+
+      <view class="confirm-type">
+        <view class="cf-icon">{{confirmForm.icon}}</view>
+        <view class="cf-name">{{confirmForm.name}}</view>
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">店铺地址（选填，确认或修改）</view>
+        <view class="addr-row">
+          <input class="form-input addr-input" placeholder="输入地址 或 定位获取" value="{{confirmForm.address}}" bindinput="onConfirmAddressInput" />
+          <view class="locate-btn" bindtap="onLocateConfirm">📍定位</view>
+        </view>
+        <view class="form-note">切换后将使用该店铺的数据，地址随类型保存</view>
+      </view>
+
+      <view class="form-btns">
+        <button class="btn-cancel" bindtap="onConfirmCancel">取消</button>
+        <button class="btn-save" bindtap="onTypeConfirmSubmit">确认切换</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="card">
+    <view class="row">
+      <view class="row-label">关于系统</view>
+      <view class="row-value">{{appVersion}}</view>
+    </view>
+  </view>
+
+</view>

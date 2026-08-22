@@ -1,0 +1,283 @@
+/* pages/analysis/analysis.wxss */
+.page { padding-bottom: 60rpx; }
+
+/* 我的套餐 */
+.combo-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F5F1EC;
+}
+.combo-item:last-child { border-bottom: none; }
+.combo-item.active .ci-name { color: #E8542E; }
+.ci-left { flex: 1; min-width: 0; }
+.ci-name { font-size: 27rpx; font-weight: 700; color: #3D3229; }
+.ci-tag {
+  font-size: 19rpx;
+  color: #E8542E;
+  background: #FDEBE4;
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 10rpx;
+}
+.ci-edit-tag {
+  font-size: 19rpx;
+  color: #2E9E5B;
+  background: #E3F4E8;
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 8rpx;
+}
+.ci-meta { font-size: 21rpx; color: #9A8F84; margin-top: 6rpx; }
+.ci-del {
+  font-size: 21rpx;
+  color: #D64545;
+  background: #FCEBEB;
+  border-radius: 8rpx;
+  padding: 6rpx 18rpx;
+  flex-shrink: 0;
+}
+
+/* 人数选择 */
+.people-bar {
+  display: flex;
+  padding: 20rpx 24rpx 0;
+  gap: 16rpx;
+}
+.people-chip {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  color: #9A8F84;
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 8rpx rgba(61, 50, 41, 0.05);
+  font-weight: 600;
+}
+.people-chip.active {
+  background: linear-gradient(135deg, #F5A623, #E8542E);
+  color: #fff;
+}
+
+/* 卡片头 */
+.card-head { display: flex; align-items: center; }
+.combo-name-input {
+  flex: 1;
+  min-width: 0;
+  background: #FBF8F4;
+  border: 2rpx dashed #E8542E;
+  border-radius: 12rpx;
+  padding: 10rpx 18rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #E8542E;
+  box-sizing: border-box;
+}
+.save-btn {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #F5A623, #E8542E);
+  border-radius: 999rpx;
+  padding: 12rpx 30rpx;
+}
+.combo-note {
+  font-size: 22rpx;
+  color: #B5A99D;
+  background: #FBF8F4;
+  border-radius: 10rpx;
+  padding: 12rpx 18rpx;
+  margin-top: 16rpx;
+  line-height: 1.6;
+}
+
+/* 菜品行（可编辑） */
+.dish-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F5F1EC;
+}
+.dish-row:last-of-type { border-bottom: none; }
+.d-main { flex: 1; min-width: 0; }
+.d-name-line { display: flex; align-items: center; }
+.d-name { font-size: 27rpx; font-weight: 600; color: #3D3229; }
+.d-edit {
+  font-size: 20rpx;
+  color: #2E86DE;
+  background: #E6F1FB;
+  border-radius: 8rpx;
+  padding: 2rpx 12rpx;
+  margin-left: 12rpx;
+}
+.d-meta { font-size: 22rpx; color: #9A8F84; margin-top: 6rpx; }
+
+/* 数量控制 */
+.d-qty {
+  display: flex;
+  align-items: center;
+  margin-top: 12rpx;
+}
+.qty-btn {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 12rpx;
+  background: #FDEBE4;
+  color: #E8542E;
+  font-size: 30rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qty-num {
+  min-width: 60rpx;
+  text-align: center;
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #3D3229;
+}
+
+.d-right { text-align: right; flex-shrink: 0; margin-left: 16rpx; }
+.d-price { font-size: 27rpx; font-weight: 700; color: #E8542E; }
+.d-margin { font-size: 21rpx; color: #2E9E5B; margin-top: 4rpx; }
+.d-del {
+  font-size: 21rpx;
+  color: #D64545;
+  background: #FCEBEB;
+  border-radius: 8rpx;
+  padding: 4rpx 16rpx;
+  margin-top: 8rpx;
+  display: inline-block;
+}
+
+/* 添加菜品 */
+.add-dish-btn {
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #E8542E;
+  background: #FDEBE4;
+  border-radius: 12rpx;
+  padding: 16rpx 0;
+}
+
+/* 汇总 */
+.sum-box {
+  margin-top: 20rpx;
+  background: #FBF8F4;
+  border-radius: 14rpx;
+  padding: 8rpx 24rpx;
+}
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 14rpx 0;
+  font-size: 25rpx;
+}
+.sum-label { color: #9A8F84; }
+.sum-value { color: #3D3229; font-weight: 700; }
+
+/* 定价 */
+.price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F5F1EC;
+}
+.p-label { font-size: 25rpx; color: #6B5F53; }
+.p-input {
+  width: 220rpx;
+  background: #FBF8F4;
+  border: 2rpx solid #F1EDE8;
+  border-radius: 12rpx;
+  padding: 12rpx 20rpx;
+  font-size: 28rpx;
+  color: #3D3229;
+  text-align: right;
+}
+
+/* 结果 */
+.result-box {
+  margin-top: 24rpx;
+  background: #FDEBE4;
+  border-radius: 16rpx;
+  padding: 10rpx 26rpx;
+}
+.r-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16rpx 0;
+  font-size: 26rpx;
+  color: #6B5F53;
+  border-bottom: 1rpx solid rgba(232, 84, 46, 0.12);
+}
+.r-row:last-child { border-bottom: none; }
+.rv { color: #3D3229; font-weight: 700; }
+.r-highlight {
+  background: #E8542E;
+  color: #fff;
+  margin: 12rpx -26rpx -10rpx;
+  padding: 20rpx 26rpx;
+  border-radius: 0 0 16rpx 16rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+}
+.r-highlight .rv { color: #fff; }
+.pricing-tip { text-align: center; font-size: 22rpx; color: #B5A99D; margin-top: 18rpx; }
+
+.empty { text-align: center; color: #B5A99D; padding: 60rpx 40rpx; font-size: 24rpx; }
+
+/* 添加菜品弹层 */
+.mask {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(61, 50, 41, 0.45);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+.add-panel {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 32rpx 28rpx 30rpx;
+  box-sizing: border-box;
+  max-height: 75vh;
+  display: flex;
+  flex-direction: column;
+}
+.add-title { font-size: 30rpx; font-weight: 700; color: #3D3229; text-align: center; }
+.add-tip { font-size: 22rpx; color: #B5A99D; text-align: center; margin-top: 8rpx; }
+.add-list { flex: 1; margin-top: 16rpx; max-height: 50vh; }
+.add-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 6rpx;
+  border-bottom: 1rpx solid #F5F1EC;
+}
+.add-item:last-child { border-bottom: none; }
+.ai-name { font-size: 27rpx; font-weight: 600; color: #3D3229; }
+.ai-meta { font-size: 21rpx; color: #9A8F84; margin-top: 4rpx; }
+.ai-right { font-size: 26rpx; font-weight: 700; color: #E8542E; }
+.add-close {
+  margin-top: 20rpx;
+  text-align: center;
+  font-size: 27rpx;
+  color: #9A8F84;
+  background: #F1EDE8;
+  border-radius: 999rpx;
+  padding: 16rpx 0;
+}
+
+/* 只读底部导航占位 */
+.rt-holder { height: 128rpx; }

@@ -1,0 +1,160 @@
+/* pages/index/index.wxss */
+.page { padding-bottom: 60rpx; }
+
+/* 只读提示条 */
+.readonly-tip {
+  margin: 20rpx 24rpx 0;
+  background: #FDEBE4;
+  border: 2rpx solid #E8542E;
+  color: #E8542E;
+  font-size: 24rpx;
+  border-radius: 12rpx;
+  padding: 16rpx 22rpx;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* 店铺概览 */
+.store-head {
+  display: flex;
+  align-items: center;
+  margin: 24rpx 24rpx 0;
+  background: linear-gradient(135deg, #F5A623, #E8542E);
+  border-radius: 20rpx;
+  padding: 28rpx 30rpx;
+  color: #FFFFFF;
+}
+.sh-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 52rpx;
+  flex-shrink: 0;
+}
+.sh-info { flex: 1; min-width: 0; margin-left: 22rpx; }
+.sh-name { font-size: 34rpx; font-weight: 800; }
+.sh-addr { font-size: 22rpx; opacity: 0.88; margin-top: 8rpx; word-break: break-all; }
+
+/* 分享按钮（小长方形） */
+.share-btn {
+  width: 180rpx;
+  margin: 24rpx auto 0;
+  background: #FFFFFF;
+  color: #E8542E;
+  border: 2rpx solid #E8542E;
+  border-radius: 10rpx;
+  font-size: 25rpx;
+  font-weight: 700;
+  padding: 10rpx 0;
+  line-height: 1.6;
+}
+.share-btn::after { border: none; }
+
+/* 卡片头 */
+.card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20rpx; }
+.card-title { font-size: 29rpx; font-weight: 700; color: #3D3229; display: flex; align-items: center; }
+.card-title::before {
+  content: '';
+  width: 8rpx;
+  height: 28rpx;
+  border-radius: 4rpx;
+  background: #E8542E;
+  margin-right: 14rpx;
+}
+.more { font-size: 22rpx; color: #B5A99D; }
+
+/* 指标卡 */
+.metric-grid {
+  display: flex;
+  gap: 16rpx;
+}
+.metric-item {
+  flex: 1;
+  background: #FBF8F4;
+  border-radius: 14rpx;
+  padding: 20rpx 16rpx;
+  text-align: center;
+}
+.metric-label { font-size: 22rpx; color: #9A8F84; }
+.metric-value { font-size: 32rpx; font-weight: 800; color: #3D3229; margin-top: 10rpx; }
+.metric-sub { font-size: 20rpx; color: #B5A99D; margin-top: 6rpx; }
+
+/* TOP 排行 */
+.sub-title { font-size: 24rpx; color: #9A8F84; margin: 24rpx 0 8rpx; }
+.top-row {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #F5F1EC;
+}
+.top-row:last-child { border-bottom: none; }
+.top-no {
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 10rpx;
+  background: #FDEBE4;
+  color: #E8542E;
+  font-size: 22rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 14rpx;
+  flex-shrink: 0;
+}
+.top-name { flex: 1; font-size: 26rpx; font-weight: 600; color: #3D3229; min-width: 0; }
+.top-val { font-size: 24rpx; color: #E8542E; font-weight: 700; }
+
+/* 建店保本行 */
+.be-line {
+  display: flex;
+  margin-top: 20rpx;
+  background: #FBF8F4;
+  border-radius: 14rpx;
+  padding: 16rpx 8rpx;
+}
+.be-item { flex: 1; text-align: center; border-right: 1rpx solid #F1EDE8; }
+.be-item:last-child { border-right: none; }
+.be-label { font-size: 21rpx; color: #9A8F84; }
+.be-value { font-size: 26rpx; font-weight: 800; color: #3D3229; margin-top: 8rpx; }
+.be-hot { color: #E8542E; }
+
+/* 套餐列表 */
+.combo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F5F1EC;
+}
+.combo-row:last-child { border-bottom: none; }
+.c-left { flex: 1; min-width: 0; }
+.c-name { font-size: 26rpx; font-weight: 700; color: #3D3229; }
+.c-tag {
+  font-size: 19rpx;
+  color: #E8542E;
+  background: #FDEBE4;
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 10rpx;
+}
+.c-meta { font-size: 21rpx; color: #9A8F84; margin-top: 6rpx; }
+.c-right { text-align: right; flex-shrink: 0; margin-left: 16rpx; }
+.c-price { font-size: 26rpx; font-weight: 800; color: #E8542E; }
+.c-margin { font-size: 21rpx; color: #2E9E5B; margin-top: 4rpx; }
+
+.empty-inner { text-align: center; color: #B5A99D; padding: 30rpx 0; font-size: 23rpx; }
+.foot-tip {
+  text-align: center;
+  color: #B5A99D;
+  font-size: 21rpx;
+  padding: 20rpx 40rpx;
+  line-height: 1.6;
+}
+
+/* 只读底部导航占位 */
+.rt-holder { height: 128rpx; }

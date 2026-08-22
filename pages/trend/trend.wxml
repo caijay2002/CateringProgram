@@ -1,0 +1,259 @@
+<!-- pages/trend/trend.wxml -->
+<view class="page">
+
+  <!-- 标签切换 -->
+  <view class="tabs">
+    <view class="tab {{activeTab === 'cost' ? 'active' : ''}}" data-tab="cost" bindtap="onTabTap">建店成本</view>
+    <view class="tab {{activeTab === 'stores' ? 'active' : ''}}" data-tab="stores" bindtap="onTabTap">周边店铺</view>
+    <view class="tab {{activeTab === 'biz' ? 'active' : ''}}" data-tab="biz" bindtap="onTabTap">周边商圈</view>
+  </view>
+
+  <!-- ============ ① 建店成本 ============ -->
+  <block wx:if="{{activeTab === 'cost'}}">
+
+    <view class="card">
+      <view class="card-title">店铺信息</view>
+      <view class="field">
+        <view class="f-label">店铺面积（平方米）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：80" value="{{area}}" bindinput="onInput" data-field="area" />
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">建店成本</view>
+      <view class="field">
+        <view class="f-label">房租（元/月）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：5000" value="{{rentMonth}}" bindinput="onInput" data-field="rentMonth" />
+      </view>
+      <view class="field">
+        <view class="f-label">租期（选择几个月）</view>
+        <picker disabled="{{readonly}}" range="{{rentPeriods}}" value="{{rentPeriods.indexOf(rentPeriod)}}" bindchange="onPeriodChange">
+          <view class="f-input f-picker">{{rentPeriod}} 个月 <text class="arrow">▾</text></view>
+        </picker>
+      </view>
+      <view class="auto-line">房租总费用：¥{{summary.rentTotalText}}</view>
+      <view class="field">
+        <view class="f-label">押金（元）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：10000" value="{{deposit}}" bindinput="onInput" data-field="deposit" />
+      </view>
+      <view class="field">
+        <view class="f-label">转让费（元）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：30000" value="{{transfer}}" bindinput="onInput" data-field="transfer" />
+      </view>
+      <view class="field">
+        <view class="f-label">加盟/学习（元）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：20000" value="{{franchise}}" bindinput="onInput" data-field="franchise" />
+      </view>
+      <view class="field">
+        <view class="f-label">装修广告（元）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：40000" value="{{decoration}}" bindinput="onInput" data-field="decoration" />
+      </view>
+      <view class="field">
+        <view class="f-label">设备（元）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：30000" value="{{equipment}}" bindinput="onInput" data-field="equipment" />
+      </view>
+      <view class="field">
+        <view class="f-label">首批物料（元）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：8000" value="{{material}}" bindinput="onInput" data-field="material" />
+      </view>
+      <view class="total-line">建店费用合计：¥{{summary.buildCostText}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">月固定成本</view>
+      <view class="field">
+        <view class="f-label">员工人数（人）</view>
+        <input disabled="{{readonly}}" class="f-input" type="number" placeholder="如：3" value="{{staffCount}}" bindinput="onInput" data-field="staffCount" />
+      </view>
+      <view class="field">
+        <view class="f-label">平均工资（元/月）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：4500" value="{{staffWage}}" bindinput="onInput" data-field="staffWage" />
+      </view>
+      <view class="auto-line">人工费（月）：¥{{summary.staffCostText}}（{{staffCount || 0}}人 × {{staffWage || 0}}）</view>
+      <view class="field">
+        <view class="f-label">房租（月，自动生成）</view>
+        <view class="f-input f-readonly">¥{{summary.rentMonthlyText}}</view>
+      </view>
+      <view class="field">
+        <view class="f-label">水电杂费（元/月）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：2000" value="{{utility}}" bindinput="onInput" data-field="utility" />
+      </view>
+      <view class="total-line">月固定成本合计：¥{{summary.monthlyFixedText}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">保本测算</view>
+      <view class="be-row">
+        <view class="be-label">每日固定成本</view>
+        <view class="be-value">¥{{summary.dailyFixedText}}</view>
+        <view class="be-note">月固定成本 ÷ 30</view>
+      </view>
+      <view class="field">
+        <view class="f-label">毛利率（%）</view>
+        <input disabled="{{readonly}}" class="f-input" type="digit" placeholder="如：60" value="{{marginRate}}" bindinput="onInput" data-field="marginRate" />
+      </view>
+      <view class="be-highlight">
+        <view class="be-h-label">每日保本营业额</view>
+        <view class="be-h-value">¥{{summary.dailyBreakEvenText}}</view>
+        <view class="be-h-note">保本线 = 每日固定成本 ÷ 毛利率</view>
+      </view>
+      <view class="be-sub">每月保本营业额：¥{{summary.monthlyBreakEvenText}}</view>
+      <view class="be-tip">保本线指：每日营业额达到该金额才能覆盖固定成本，超出部分才是利润。</view>
+    </view>
+
+  </block>
+
+  <!-- ============ ② 周边店铺 ============ -->
+  <block wx:if="{{activeTab === 'stores'}}">
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-title">周边店铺</view>
+        <view class="add-btn" wx:if="{{!readonly}}" bindtap="onAddStore">＋ 添加店铺</view>
+      </view>
+      <view class="empty-inner" wx:if="{{!stores.length}}">暂无店铺，点击右上角添加</view>
+
+      <view class="item-row" wx:for="{{stores}}" wx:key="id">
+        <view class="item-main">
+          <view class="item-title">{{item.type}}</view>
+          <view class="item-meta">
+            进店 {{item.people || '-'}} · 外卖 {{item.takeout || '-'}} · 客单价 ¥{{item.avgPrice || '-'}} · 营业额 ¥{{item.revenue || '-'}}
+          </view>
+        </view>
+        <view class="item-ops">
+          <text class="op edit" wx:if="{{!readonly}}" bindtap="onEditStore" data-id="{{item.id}}">编辑</text>
+          <text class="op del" wx:if="{{!readonly}}" bindtap="onDeleteStore" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+    </view>
+
+  </block>
+
+  <!-- ============ ③ 周边商圈 ============ -->
+  <block wx:if="{{activeTab === 'biz'}}">
+
+    <view class="card">
+      <view class="card-head">
+        <view class="card-title">周边商圈（建筑）</view>
+        <view class="add-btn" wx:if="{{!readonly}}" bindtap="onAddBuilding">＋ 添加建筑</view>
+      </view>
+      <view class="empty-inner" wx:if="{{!buildings.length}}">暂无建筑，点击右上角添加</view>
+
+      <view class="item-row" wx:for="{{buildings}}" wx:key="id">
+        <view class="item-main">
+          <view class="item-title">
+            {{item.type}}
+            <text class="power-tag {{item.powerClass || 'pw'}}">{{item.power || '-'}}</text>
+          </view>
+          <view class="item-meta">
+            总人数 {{item.total || '-'}} · 目标人数 {{item.target || '-'}}
+          </view>
+        </view>
+        <view class="item-ops">
+          <text class="op edit" wx:if="{{!readonly}}" bindtap="onEditBuilding" data-id="{{item.id}}">编辑</text>
+          <text class="op del" wx:if="{{!readonly}}" bindtap="onDeleteBuilding" data-id="{{item.id}}">删除</text>
+        </view>
+      </view>
+    </view>
+
+  </block>
+
+  <!-- ============ 店铺表单弹层 ============ -->
+  <view class="mask" wx:if="{{showStoreForm}}" bindtap="onStoreCancel">
+    <view class="form" catchtap="noop">
+      <view class="form-title">{{storeForm.id ? '编辑店铺' : '添加店铺'}}</view>
+
+      <view class="form-field">
+        <view class="form-label">店铺类型</view>
+        <view class="chips">
+          <view
+            wx:for="{{storeTypeOptions}}"
+            wx:key="*this"
+            class="chip {{storeForm.type === item ? 'on' : ''}}"
+            data-type="{{item}}"
+            bindtap="onStoreTypeChip"
+          >{{item}}</view>
+        </view>
+        <input disabled="{{readonly}}" class="form-input" placeholder="选择或输入类型（可自定义）" value="{{storeForm.type}}" bindinput="onStoreInput" data-field="type" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-field form-half">
+          <view class="form-label">进店人数（非必填）</view>
+          <input disabled="{{readonly}}" class="form-input" type="number" placeholder="进店人数" value="{{storeForm.people}}" bindinput="onStoreInput" data-field="people" />
+        </view>
+        <view class="form-field form-half">
+          <view class="form-label">外卖数（非必填）</view>
+          <input disabled="{{readonly}}" class="form-input" type="number" placeholder="外卖单数" value="{{storeForm.takeout}}" bindinput="onStoreInput" data-field="takeout" />
+        </view>
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">客单价（非必填）</view>
+        <input disabled="{{readonly}}" class="form-input" type="digit" placeholder="人均消费" value="{{storeForm.avgPrice}}" bindinput="onStoreInput" data-field="avgPrice" />
+      </view>
+
+      <view class="form-field">
+        <view class="form-label">营业额（必填）</view>
+        <input disabled="{{readonly}}" class="form-input" type="digit" placeholder="填人数×客单价自动生成" value="{{storeForm.revenue}}" bindinput="onStoreInput" data-field="revenue" />
+        <view class="form-note">营业额 =（进店人数 + 外卖数）× 客单价，自动生成，也可手动修改</view>
+      </view>
+
+      <view class="form-btns">
+        <button class="btn-cancel" bindtap="onStoreCancel">取消</button>
+        <button class="btn-save" bindtap="onStoreSubmit">保存</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 建筑表单弹层 ============ -->
+  <view class="mask" wx:if="{{showBuildingForm}}" bindtap="onBuildingCancel">
+    <view class="form" catchtap="noop">
+      <view class="form-title">{{buildingForm.id ? '编辑建筑' : '添加建筑'}}</view>
+
+      <view class="form-field">
+        <view class="form-label">建筑类型</view>
+        <view class="chips">
+          <view
+            wx:for="{{buildingTypeOptions}}"
+            wx:key="*this"
+            class="chip {{buildingForm.type === item ? 'on' : ''}}"
+            data-type="{{item}}"
+            bindtap="onBuildingTypeChip"
+          >{{item}}</view>
+        </view>
+        <input disabled="{{readonly}}" class="form-input" placeholder="选择或输入类型（可自由增加）" value="{{buildingForm.type}}" bindinput="onBuildingInput" data-field="type" />
+      </view>
+
+      <view class="form-row">
+        <view class="form-field form-half">
+          <view class="form-label">总人数（非必填）</view>
+          <input disabled="{{readonly}}" class="form-input" type="number" placeholder="如：5000" value="{{buildingForm.total}}" bindinput="onBuildingInput" data-field="total" />
+        </view>
+        <view class="form-field form-half">
+          <view class="form-label">目标人数（非必填）</view>
+          <input disabled="{{readonly}}" class="form-input" type="number" placeholder="可能经过消费人数" value="{{buildingForm.target}}" bindinput="onBuildingInput" data-field="target" />
+        </view>
+      </view>
+      <view class="form-note" style="margin-top:-4rpx;">目标人数 = 可能经过店铺的消费人数</view>
+
+      <view class="form-field">
+        <view class="form-label">消费能力</view>
+        <picker disabled="{{readonly}}" range="{{powers}}" value="{{powerIdx}}" bindchange="onPowerChange">
+          <view class="form-input f-picker">{{buildingForm.power}} <text class="arrow">▾</text></view>
+        </picker>
+      </view>
+
+      <view class="form-btns">
+        <button class="btn-cancel" bindtap="onBuildingCancel">取消</button>
+        <button class="btn-save" bindtap="onBuildingSubmit">保存</button>
+      </view>
+    </view>
+  </view>
+
+
+
+  <!-- 只读模式底部导航 -->
+  <view class="rt-holder" wx:if="{{readonly}}"></view>
+  <readonly-tabbar wx:if="{{readonly}}" active="setup" />
+</view>

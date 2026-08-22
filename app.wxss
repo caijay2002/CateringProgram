@@ -1,0 +1,85 @@
+/* app.wxss - 全局样式 */
+page {
+  background: #E9F1F9;
+  font-size: 28rpx;
+  color: #3D3229;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+/* 通用卡片 */
+.card {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin: 20rpx 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(61, 50, 41, 0.06);
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #3D3229;
+  margin-bottom: 20rpx;
+  display: flex;
+  align-items: center;
+}
+
+.card-title::before {
+  content: '';
+  width: 8rpx;
+  height: 30rpx;
+  background: #E8542E;
+  border-radius: 4rpx;
+  margin-right: 14rpx;
+}
+
+/* 指标卡 */
+.metric-grid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 20rpx 12rpx 0;
+}
+
+.metric-item {
+  width: 50%;
+  box-sizing: border-box;
+  padding: 8rpx 12rpx;
+}
+
+.metric-box {
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  padding: 26rpx 28rpx;
+  box-shadow: 0 4rpx 16rpx rgba(61, 50, 41, 0.06);
+}
+
+.metric-label {
+  font-size: 24rpx;
+  color: #9A8F84;
+  margin-bottom: 10rpx;
+}
+
+.metric-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #3D3229;
+}
+
+.metric-sub {
+  font-size: 22rpx;
+  color: #B5A99D;
+  margin-top: 6rpx;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  margin-right: 10rpx;
+}
+
+.tag-orange { background: #FDEBE4; color: #E8542E; }
+.tag-green  { background: #E3F4E8; color: #2E9E5B; }
+.tag-red    { background: #FDE7E7; color: #D64545; }
+.tag-gray   { background: #F1EDE8; color: #9A8F84; }

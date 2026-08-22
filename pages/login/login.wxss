@@ -1,0 +1,109 @@
+/* pages/login/login.wxss */
+.page { padding-bottom: 60rpx; }
+
+.hero {
+  text-align: center;
+  padding: 60rpx 40rpx 30rpx;
+}
+.hero-icon {
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto 20rpx;
+  border-radius: 50%;
+  background: #FDEBE4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56rpx;
+}
+.hero-title { font-size: 40rpx; font-weight: 700; color: #3D3229; }
+.hero-desc { font-size: 24rpx; color: #9A8F84; margin-top: 12rpx; }
+
+/* 字段 */
+.field {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #F5F1EC;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.field:last-of-type { border-bottom: none; }
+.field-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #3D3229;
+  margin-bottom: 20rpx;
+  align-self: flex-start;
+}
+
+/* 头像选择 */
+.avatar-btn {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  padding: 0;
+  margin: 0;
+  background: #F5F1EC;
+  line-height: normal;
+  overflow: hidden;
+  border: none;
+}
+.avatar-btn::after { border: none; }
+.avatar-img { width: 100%; height: 100%; }
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60rpx;
+  color: #C9BFB4;
+}
+
+.field-tip { font-size: 22rpx; color: #B5A99D; margin-top: 14rpx; }
+
+/* 昵称输入 */
+.nick-input {
+  width: 100%;
+  background: #FBF8F4;
+  border: 2rpx solid #F1EDE8;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: #3D3229;
+  text-align: center;
+  box-sizing: border-box;
+}
+.ph { color: #C9BFB4; }
+
+/* 绑定按钮 */
+.bind-btn {
+  margin-top: 40rpx;
+  background: linear-gradient(135deg, #F5A623, #E8542E);
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 700;
+  border-radius: 999rpx;
+  padding: 20rpx 0;
+  border: none;
+  width: 100%;
+}
+.bind-btn::after { border: none; }
+.bind-btn[disabled] { opacity: 0.6; }
+
+/* 暂不绑定 */
+.skip-btn {
+  margin-top: 24rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9A8F84;
+  padding: 12rpx 0;
+}
+
+.bind-tip {
+  font-size: 22rpx;
+  color: #B5A99D;
+  line-height: 1.7;
+  margin-top: 20rpx;
+  text-align: center;
+}

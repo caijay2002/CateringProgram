@@ -1,0 +1,14 @@
+<!-- components/readonly-tabbar/index.wxml -->
+<view class="rt-tabbar">
+  <view
+    class="rt-item {{active === item.key ? 'on' : ''}}"
+    wx:for="{{tabs}}"
+    wx:key="key"
+    data-key="{{item.key}}"
+    data-path="{{item.path}}"
+    bindtap="onTap"
+  >
+    <view class="rt-icon">{{item.icon}}</view>
+    <view class="rt-name">{{item.name}}</view>
+  </view>
+</view>

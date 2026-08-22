@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "readonly-tabbar": "/components/readonly-tabbar/index"
+  },
+  "navigationBarTitleText": "建店小白"
+}
